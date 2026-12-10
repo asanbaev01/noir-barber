@@ -1,0 +1,37 @@
+{
+  "name": "noir-barber",
+  "private": true,
+  "version": "0.2.0",
+  "description": "NOIR — Premium Barber Club. Full-stack barbershop platform (monorepo).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "shared",
+    "client"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @noir/client",
+    "build": "npm run build -w @noir/client",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "jsdom": "29.1.1",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  },
+  "overrides": {
+    "jsdom": "29.1.1"
+  }
+}

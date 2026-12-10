@@ -1,0 +1,5 @@
+# Prettier writes LF; keep the repository LF regardless of core.autocrlf.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.woff2 binary

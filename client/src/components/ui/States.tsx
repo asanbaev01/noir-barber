@@ -4,7 +4,7 @@ import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from './Button';
 
-type HeadingTag = 'h2' | 'h3' | 'h4';
+export type HeadingTag = 'h1' | 'h2' | 'h3' | 'h4';
 
 interface EmptyStateProps {
   icon?: ReactNode;

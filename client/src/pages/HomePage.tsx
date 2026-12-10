@@ -7,7 +7,16 @@ import { Eyebrow } from '@/components/ui/Typography';
 import { media } from '@/content/media';
 import { useI18n } from '@/i18n';
 import { EASE_LUXE } from '@/lib/motion';
-import { ConstructionNotice } from './UnderConstructionPage';
+import {
+  BrandIntro,
+  ClosingCta,
+  FeaturedServices,
+  GalleryPreview,
+  MeetBarbers,
+  Testimonials,
+  VisitSection,
+  WhyNoir,
+} from './home/HomeSections';
 
 const rise = (delay: number) => ({
   initial: { opacity: 0, y: 28 },
@@ -97,9 +106,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div id="home-next">
-        <ConstructionNotice />
-      </div>
+      <BrandIntro />
+      <FeaturedServices />
+      <MeetBarbers />
+      <WhyNoir />
+      <GalleryPreview />
+      <Testimonials />
+      <VisitSection />
+      <ClosingCta />
     </>
   );
 }

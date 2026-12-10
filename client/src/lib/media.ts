@@ -1,41 +1,7 @@
-import type { LocalizedText } from '@noir/shared';
+import type { MediaAsset } from '@noir/shared';
 
-/**
- * Every image NOIR shows is a MediaAsset with its source and attribution.
- * - provider "unsplash": hot-linked from images.unsplash.com (as Unsplash's guidelines require), resized via imgix params.
- * - provider "cloudinary": uploaded through the admin (Phase 9); `publicId` exists only after a successful upload.
- * Nothing is marked as Cloudinary unless it really lives there.
- */
-export interface MediaCredit {
-  author: string;
-  authorUrl: string;
-  source: 'Unsplash' | 'NOIR';
-  sourceUrl: string;
-}
-
-interface BaseAsset {
-  id: string;
-  alt: LocalizedText;
-  /** Original pixel size, measured from the source. */
-  width: number;
-  height: number;
-  /** Focal point for object-position, e.g. "50% 30%". */
-  focus?: string;
-  credit: MediaCredit;
-}
-
-export interface UnsplashAsset extends BaseAsset {
-  provider: 'unsplash';
-  /** e.g. "photo-1503951914875-452162b0f3f1" */
-  photoPath: string;
-}
-
-export interface CloudinaryAsset extends BaseAsset {
-  provider: 'cloudinary';
-  publicId: string;
-}
-
-export type MediaAsset = UnsplashAsset | CloudinaryAsset;
+// Asset types are shared with the API contracts.
+export type { CloudinaryAsset, MediaAsset, MediaCredit, UnsplashAsset } from '@noir/shared';
 
 const WIDTHS = [480, 768, 1080, 1440, 1920, 2560];
 

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { Locale } from '@noir/shared';
+import type { Locale, LocalizedText } from '@noir/shared';
 import type { TranslateParams, TranslationKey } from './types';
 
 export interface I18nValue {
@@ -12,6 +12,8 @@ export interface I18nValue {
   formatPrice: (amount: number, currency?: string) => string;
   formatDate: (date: Date | string | number, options?: Intl.DateTimeFormatOptions) => string;
   formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string;
+  /** Picks the active language from content stored in all three (database text). Falls back ky → ru → en. */
+  l: (text: LocalizedText | null | undefined) => string;
   /** BCP-47 tag of the active locale. */
   intl: string;
 }

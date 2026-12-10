@@ -6,7 +6,7 @@ import { Button } from './Button';
 import { IconButton } from './IconButton';
 
 /** Shared native <dialog> behaviour: modal focus trap, Escape, backdrop click, scroll lock, focus return. */
-function useModalDialog(open: boolean, onClose: () => void) {
+export function useModalDialog(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDialogElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
 

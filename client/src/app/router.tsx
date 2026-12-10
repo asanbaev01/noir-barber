@@ -2,16 +2,10 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import PublicLayout from '@/layouts/public/PublicLayout';
 import RouteErrorPage from '@/pages/RouteErrorPage';
-import type { PageKey } from '@/pages/UnderConstructionPage';
 import { paths } from './paths';
 
 type PageModule = { default: ComponentType };
 const page = (load: () => Promise<PageModule>) => async () => ({ Component: (await load()).default });
-
-const construction = (key: PageKey) => async () => {
-  const m = await import('@/pages/UnderConstructionPage');
-  return { Component: m.makeUnderConstructionPage(key) };
-};
 
 const styleguideEnabled = import.meta.env.DEV || import.meta.env.VITE_ENABLE_STYLEGUIDE === 'true';
 
@@ -21,17 +15,16 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorPage />,
     children: [
       { index: true, lazy: page(() => import('@/pages/HomePage')) },
-      // Phase 3 builds these pages. Until then each one says so honestly.
-      { path: paths.services, lazy: construction('services') },
-      { path: paths.barbers, lazy: construction('barbers') },
-      { path: '/barbers/:slug', lazy: construction('barberDetails') },
-      { path: paths.gallery, lazy: construction('gallery') },
-      { path: paths.about, lazy: construction('about') },
-      { path: paths.reviews, lazy: construction('reviews') },
-      { path: paths.contact, lazy: construction('contact') },
-      { path: paths.book, lazy: construction('booking') },
-      { path: paths.login, lazy: construction('login') },
-      { path: paths.register, lazy: construction('register') },
+      { path: paths.services, lazy: page(() => import('@/pages/ServicesPage')) },
+      { path: paths.barbers, lazy: page(() => import('@/pages/BarbersPage')) },
+      { path: '/barbers/:slug', lazy: page(() => import('@/pages/BarberDetailsPage')) },
+      { path: paths.gallery, lazy: page(() => import('@/pages/GalleryPage')) },
+      { path: paths.about, lazy: page(() => import('@/pages/AboutPage')) },
+      { path: paths.reviews, lazy: page(() => import('@/pages/ReviewsPage')) },
+      { path: paths.contact, lazy: page(() => import('@/pages/ContactPage')) },
+      { path: paths.book, lazy: page(() => import('@/pages/BookingPage')) },
+      { path: paths.login, lazy: page(() => import('@/pages/LoginPage')) },
+      { path: paths.register, lazy: page(() => import('@/pages/RegisterPage')) },
       ...(styleguideEnabled ? [{ path: paths.styleguide, lazy: page(() => import('@/pages/styleguide/StyleguidePage')) }] : []),
       { path: '*', lazy: page(() => import('@/pages/NotFoundPage')) },
     ],

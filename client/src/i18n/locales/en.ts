@@ -41,6 +41,7 @@ export const en = {
     signIn: 'Sign in',
     signOut: 'Sign out',
     submit: 'Send',
+    bookShort: 'Book',
   },
   language: {
     label: 'Language',
@@ -55,6 +56,9 @@ export const en = {
     notFoundTitle: 'Page not found',
     notFoundDescription: 'The page you are looking for has moved or never existed.',
     goHome: 'Back to home',
+    unavailableTitle: 'Data temporarily unavailable',
+    unavailableDescription:
+      'The NOIR server is not responding right now. Nothing is wrong on your side — please try again in a moment.',
   },
   validation: {
     required: 'Please fill in this field',
@@ -76,6 +80,7 @@ export const en = {
     search: 'Search',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
+    confirmPassword: 'Repeat password',
   },
   common: {
     currency: {
@@ -113,6 +118,9 @@ export const en = {
     previous: 'Previous',
     next: 'Next',
     loading: 'Loading',
+    opensInNewTab: 'opens in a new tab',
+    pagination: 'Pages',
+    page: 'Page {page}',
   },
   media: {
     credit: 'Photo: {author} / {source}',
@@ -124,6 +132,83 @@ export const en = {
     subtitle: 'Master barbers, a quiet black-and-gold room and an hour that belongs only to you.',
     secondaryCta: 'Explore services',
     scroll: 'Scroll',
+    intro: {
+      eyebrow: 'The club',
+      title: 'A quiet room',
+      accent: 'for sharp work.',
+      p1: 'NOIR is a barber club for people who value precision and calm. No rush, no noise — a consultation, the cut and the finish, each given the time it needs.',
+      p2: 'Every barber works by appointment, so the hour you book is yours alone.',
+      cta: 'About NOIR',
+    },
+    services: {
+      eyebrow: 'Services',
+      title: 'Signature',
+      accent: 'services.',
+      description: 'Each service has a fixed duration and price, shown before you book.',
+      all: 'All services',
+    },
+    barbers: {
+      eyebrow: 'The team',
+      title: 'Meet our',
+      accent: 'barbers.',
+      description: 'Choose the barber you trust — or let us match you with whoever is free.',
+      all: 'All barbers',
+    },
+    why: {
+      eyebrow: 'Why NOIR',
+      title: 'Built around',
+      accent: 'your time.',
+      items: {
+        choose: {
+          title: 'Your barber, your choice',
+          text: "See each barber's specialties and work, then book with the one you prefer.",
+        },
+        prices: {
+          title: 'Clear prices',
+          text: 'Price and duration are visible before you confirm. No surprises at the chair.',
+        },
+        reviews: {
+          title: 'Honest reviews',
+          text: 'Only clients with a completed visit can leave a review.',
+        },
+        online: {
+          title: 'Online booking',
+          text: 'Pick a service, barber and free time slot in a few steps, any time of day.',
+        },
+      },
+    },
+    gallery: {
+      eyebrow: 'Gallery',
+      title: 'Work',
+      accent: 'in detail.',
+      all: 'Open gallery',
+    },
+    reviews: {
+      eyebrow: 'Reviews',
+      title: 'What clients',
+      accent: 'say.',
+      description: 'Reviews are published only after a completed visit.',
+      all: 'All reviews',
+    },
+    visit: {
+      label: 'Visit NOIR',
+    },
+    hours: {
+      eyebrow: 'Opening hours',
+      title: 'When we',
+      accent: 'are open.',
+    },
+    location: {
+      eyebrow: 'Location',
+      title: 'Where to',
+      accent: 'find us.',
+      more: 'Contact page',
+    },
+    cta: {
+      eyebrow: 'Your chair is waiting',
+      title: 'Book your',
+      accent: 'next visit.',
+    },
   },
   construction: {
     badge: 'In progress',
@@ -135,24 +220,46 @@ export const en = {
     services: {
       title: 'Services',
       description: 'Cuts, beard work and grooming rituals, each with a clear duration and price.',
+      accent: '& prices',
     },
-    barbers: { title: 'Barbers', description: 'Meet the people behind the chair.' },
+    barbers: {
+      title: 'Barbers',
+      description: 'Meet the people behind the chair.',
+      accent: 'of NOIR',
+    },
     barberDetails: {
       title: 'Barber',
       description: 'Biography, specialties and available times.',
     },
-    gallery: { title: 'Gallery', description: 'Work from our chairs.' },
+    gallery: {
+      title: 'Gallery',
+      description: 'Work from our chairs.',
+      accent: 'of our work',
+    },
     about: {
       title: 'About NOIR',
       description: 'A club for men who value time, craft and quiet.',
+      accent: '& our craft',
     },
-    reviews: { title: 'Reviews', description: 'Verified reviews from completed visits.' },
-    contact: { title: 'Contact', description: 'Find us, call us or write to us.' },
+    reviews: {
+      title: 'Reviews',
+      description: 'Verified reviews from completed visits.',
+      accent: 'from clients',
+    },
+    contact: {
+      title: 'Contact',
+      description: 'Find us, call us or write to us.',
+      accent: '& location',
+    },
     booking: {
       title: 'Book a visit',
       description: 'Service, barber, date and time, in four calm steps.',
+      accent: 'in four steps',
     },
-    login: { title: 'Sign in', description: 'Welcome back to the club.' },
+    login: {
+      title: 'Sign in',
+      description: 'Welcome back to the club.',
+    },
     register: {
       title: 'Create account',
       description: 'Book faster and keep your visit history in one place.',
@@ -165,8 +272,17 @@ export const en = {
     rights: '© {year} NOIR Premium Barber Club. All rights reserved.',
   },
   dashboard: {
-    roles: { customer: 'Client', barber: 'Barber', admin: 'Administrator' },
-    groups: { main: 'Main', business: 'Business', content: 'Content', system: 'System' },
+    roles: {
+      customer: 'Client',
+      barber: 'Barber',
+      admin: 'Administrator',
+    },
+    groups: {
+      main: 'Main',
+      business: 'Business',
+      content: 'Content',
+      system: 'System',
+    },
     nav: {
       overview: 'Overview',
       appointments: 'Appointments',
@@ -193,5 +309,174 @@ export const en = {
     collapse: 'Collapse sidebar',
     expand: 'Expand sidebar',
     backToSite: 'Back to website',
+  },
+  services: {
+    filterLabel: 'Filter by category',
+    allCategories: 'All',
+    note: 'Prices are set by the club and confirmed when you book. Duration is the time reserved for you in the chair.',
+  },
+  barbers: {
+    allBarbers: 'All barbers',
+    experience: '{count, plural, one {# year of experience} other {# years of experience}}',
+    experienceLabel: 'Experience',
+    servicesLabel: 'Services',
+    specialties: 'Specialties',
+    noReviewsYet: 'No reviews yet',
+    bookWith: 'Book with {name}',
+    servicesTitle: 'Services',
+    servicesAccent: 'performed',
+    workTitle: 'Selected',
+    workAccent: 'work',
+    reviewsTitle: 'Client',
+    reviewsAccent: 'reviews',
+    notFoundTitle: 'Barber not found',
+    notFoundDescription: 'This profile does not exist or is no longer public.',
+  },
+  reviews: {
+    barberLabel: 'Barber',
+    emptyTitle: 'No reviews yet',
+    emptyDescription: 'Reviews appear here after clients complete their visits.',
+    filterBarber: 'Barber',
+    allBarbers: 'All barbers',
+    howTitle: 'How reviews work',
+    howText: 'A review can be left only by a client whose visit was completed. Each review is moderated before it is published.',
+    distribution: 'Rating breakdown',
+    starsRow: '{stars} stars: {count}',
+  },
+  gallery: {
+    open: 'Open photo',
+    byBarber: 'Work by {name}',
+  },
+  lightbox: {
+    position: 'Photo {current} of {total}',
+  },
+  visit: {
+    closed: 'Closed',
+    address: 'Address',
+  },
+  contact: {
+    reachTitle: 'Get in',
+    reachAccent: 'touch.',
+    openMap: 'Open in maps',
+  },
+  about: {
+    story: {
+      eyebrow: 'Our story',
+      title: 'A club,',
+      accent: 'not a conveyor.',
+      p1: 'NOIR began with a simple idea: a haircut should feel like time well spent, not time waited.',
+      p2: 'So the room is quiet, the light is low and every appointment has room to breathe. The barber listens first and cuts second.',
+      p3: 'We keep the menu short and the standards high — fewer services, done properly.',
+    },
+    principles: {
+      eyebrow: 'Principles',
+      title: 'What we',
+      accent: 'stand for.',
+      craft: {
+        title: 'Craft',
+        text: 'Classic technique, clean lines and attention to the smallest detail.',
+      },
+      calm: {
+        title: 'Calm',
+        text: 'A quiet room without rush, where you can switch off for an hour.',
+      },
+      time: {
+        title: 'Respect for time',
+        text: 'Appointments start on time and last as long as promised.',
+      },
+    },
+    ritual: {
+      eyebrow: 'The ritual',
+      title: 'Three steps',
+      accent: 'of every visit.',
+      consult: {
+        title: 'Consultation',
+        text: 'We talk about your hair, your routine and the result you want.',
+      },
+      craft: {
+        title: 'The work',
+        text: 'The cut, shave or beard work — unhurried and precise.',
+      },
+      finish: {
+        title: 'Finish',
+        text: 'Styling, a final check and advice on keeping the shape at home.',
+      },
+    },
+  },
+  auth: {
+    login: {
+      eyebrow: 'Welcome back',
+      success: 'You are signed in',
+      noAccount: 'No account yet?',
+      staffNote: 'Barbers and administrators sign in here with the account issued by the club.',
+    },
+    register: {
+      eyebrow: 'Join the club',
+      success: 'Your account has been created',
+      haveAccount: 'Already have an account?',
+      passwordHint: 'At least 8 characters, with a letter and a number',
+      privacy: 'We use your phone and email only for booking confirmations and reminders.',
+    },
+    errors: {
+      unavailable: 'Sign-in is not available yet: the server is not responding. Please try again later.',
+      invalidCredentials: 'Incorrect email or password.',
+      emailTaken: 'An account with this email already exists.',
+      rateLimited: 'Too many attempts. Please wait a few minutes and try again.',
+      validation: 'Please check the highlighted fields.',
+      generic: 'Something went wrong. Please try again.',
+    },
+  },
+  booking: {
+    stepsLabel: 'Booking steps',
+    change: 'change',
+    steps: {
+      service: 'Service',
+      barber: 'Barber',
+      date: 'Date & time',
+      confirm: 'Confirm',
+    },
+    service: {
+      title: 'Choose a service',
+    },
+    barber: {
+      title: 'Choose a barber',
+      any: 'Any available barber',
+      anyText: 'We will show the earliest free times across all barbers.',
+      noneTitle: 'No barber for this service',
+      noneText: 'No barber currently performs this service. Please choose another one.',
+      otherService: 'Choose another service',
+    },
+    date: {
+      title: 'Choose date and time',
+      day: 'Day',
+      time: 'Time',
+      pickDay: 'Pick a day to see free times.',
+      reasons: {
+        day_off: {
+          title: 'Closed on this day',
+          text: 'Please choose another day.',
+        },
+        fully_booked: {
+          title: 'Fully booked',
+          text: 'There are no free times left on this day. Please try another day.',
+        },
+        outside_booking_window: {
+          title: 'Not open for booking yet',
+          text: 'This day is outside the booking window. Please choose an earlier day.',
+        },
+      },
+    },
+    confirm: {
+      title: 'Confirm your visit',
+      signInTitle: 'Sign in to confirm',
+      signInText: 'To reserve the time we need your account, so we can send you a confirmation and a reminder.',
+      keepNote: 'Your choice is kept in the link: after signing in you return to this step.',
+      browse: 'Or keep browsing services',
+    },
+    summary: {
+      title: 'Your visit',
+      notChosen: 'Not chosen yet',
+      note: 'Price and availability are confirmed by the server at the moment of booking.',
+    },
   },
 };

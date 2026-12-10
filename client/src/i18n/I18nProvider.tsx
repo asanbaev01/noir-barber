@@ -79,6 +79,7 @@ export function I18nProvider({ children, initialLocale, timeZone = DEFAULT_TIMEZ
           ? formatKyrgyzDate(new Date(date), options, timeZone)
           : new Intl.DateTimeFormat(intl, { timeZone, ...options }).format(new Date(date)),
       formatNumber: (n, options) => new Intl.NumberFormat(intl, options).format(n),
+      l: (text) => (text ? text[locale] || text.ky || text.ru || text.en || '' : ''),
     };
   }, [locale, setLocale, timeZone]);
 

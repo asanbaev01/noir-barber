@@ -11,6 +11,7 @@ interface SectionHeadingProps {
   as?: ElementType;
   size?: 'md' | 'lg' | 'xl';
   className?: string;
+  id?: string;
 }
 
 const titleSizes = { md: 'text-display-md', lg: 'text-display-lg', xl: 'text-display-xl' };
@@ -24,12 +25,13 @@ export function SectionHeading({
   as: Tag = 'h2',
   size = 'lg',
   className,
+  id,
 }: SectionHeadingProps) {
   const center = align === 'center';
   return (
     <div className={cn('flex flex-col gap-5', center && 'items-center text-center', className)}>
       {eyebrow && <Eyebrow centered={center}>{eyebrow}</Eyebrow>}
-      <Tag className={cn('font-display font-normal text-balance text-ivory', titleSizes[size])}>
+      <Tag id={id} className={cn('font-display font-normal text-balance text-ivory', titleSizes[size])}>
         {title}
         {accent && (
           <>

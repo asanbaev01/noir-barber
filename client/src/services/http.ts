@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, isLocale, type Locale } from '@noir/shared';
+import { DEFAULT_LOCALE, isLocale, type ApiErrorBody, type Locale } from '@noir/shared';
 
 /**
  * Minimal typed fetch wrapper. Phase 5 adds the in-memory access token and the
@@ -53,8 +53,20 @@ export async function apiFetch<T>(path: string, { body, query, headers, ...init 
   if (response.status === 204) return undefined as T;
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const err = (data as { error?: { code?: string; message?: string; details?: unknown } } | null)?.error;
+    const err = (data as Partial<ApiErrorBody> | null)?.error;
+    // A gateway error or a non-JSON 5xx means the API itself is not reachable (not deployed, restarting, proxy down).
+    const unreachable = !err && (response.status >= 500 || response.status === 404);
+    if (unreachable) throw new ApiError(response.status, 'SERVICE_UNAVAILABLE', 'API unavailable');
     throw new ApiError(response.status, err?.code ?? 'HTTP_ERROR', err?.message ?? response.statusText, err?.details);
   }
   return data as T;
+}
+
+/** True when the request never reached a working API (offline, not deployed yet, restarting). */
+export function isUnavailable(error: unknown): boolean {
+  return error instanceof ApiError && (error.code === 'NETWORK_ERROR' || error.code === 'SERVICE_UNAVAILABLE');
+}
+
+export function isNotFound(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 404 && error.code !== 'SERVICE_UNAVAILABLE';
 }

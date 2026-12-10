@@ -13,16 +13,21 @@ interface PictureProps {
   priority?: boolean;
   /** Decorative usage: empty alt so screen readers skip it. */
   decorative?: boolean;
+  /** Size the box to the photo's own aspect ratio (masonry grids). */
+  naturalRatio?: boolean;
 }
 
 /** Responsive, localized-alt image with a skeleton until it decodes and a soft fade-in. */
-export function Picture({ asset, sizes, className, imgClassName, priority, decorative }: PictureProps) {
+export function Picture({ asset, sizes, className, imgClassName, priority, decorative, naturalRatio }: PictureProps) {
   const { locale } = useI18n();
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
   return (
-    <div className={cn('relative overflow-hidden bg-noir-surface', className)}>
+    <div
+      className={cn('relative overflow-hidden bg-noir-surface', className)}
+      style={naturalRatio ? { aspectRatio: `${asset.width} / ${asset.height}` } : undefined}
+    >
       {!loaded && !failed && <div aria-hidden className="skeleton absolute inset-0" />}
       {!failed && (
         <img

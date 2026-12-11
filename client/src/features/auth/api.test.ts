@@ -37,6 +37,23 @@ describe('describeAuthError', () => {
     expect(describeAuthError(err)).toEqual({ kind: 'validation', fields: { phone: 'V.phone' } });
   });
 
+  it('maps Firebase Auth error codes', () => {
+    const fb = (code: string) => Object.assign(new Error(code), { code });
+    expect(describeAuthError(fb('auth/invalid-credential')).kind).toBe('invalidCredentials');
+    expect(describeAuthError(fb('auth/too-many-requests')).kind).toBe('rateLimited');
+    expect(describeAuthError(fb('auth/user-disabled')).kind).toBe('disabled');
+    expect(describeAuthError(fb('auth/network-request-failed')).kind).toBe('unavailable');
+    expect(describeAuthError(fb('auth/email-already-in-use'))).toEqual({
+      kind: 'emailTaken',
+      fields: { email: 'auth.errors.emailTaken' },
+    });
+    expect(describeAuthError(fb('auth/something-new')).kind).toBe('generic');
+  });
+
+  it('maps a disabled account reported by the API', () => {
+    expect(describeAuthError(new ApiError(403, 'ACCOUNT_DISABLED', 'x')).kind).toBe('disabled');
+  });
+
   it('falls back to generic', () => {
     expect(describeAuthError(new Error('boom')).kind).toBe('generic');
     expect(describeAuthError(new ApiError(500, 'INTERNAL', 'x')).kind).toBe('generic');

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
-import { ArrowLeft, Bell, Inbox, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { ArrowLeft, Bell, Inbox, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import type { Role } from '@noir/shared';
 import { paths } from '@/app/paths';
 import { Logo } from '@/components/brand/Logo';
@@ -29,10 +29,25 @@ interface Props {
   basePath: string;
   userName: string;
   children: ReactNode;
+  /** Real session: shows a sign-out button. */
+  onSignOut?: () => void;
+  /** Content of the notifications panel (the preview uses the empty state). */
+  notifications?: ReactNode;
+  unreadCount?: number;
+  onNotificationsOpen?: () => void;
 }
 
 /** Shared shell for the customer, barber and admin dashboards. */
-export function DashboardLayout({ role, basePath, userName, children }: Props) {
+export function DashboardLayout({
+  role,
+  basePath,
+  userName,
+  children,
+  onSignOut,
+  notifications,
+  unreadCount = 0,
+  onNotificationsOpen,
+}: Props) {
   const { t } = useI18n();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -106,7 +121,19 @@ export function DashboardLayout({ role, basePath, userName, children }: Props) {
             </h1>
           </div>
           <LanguageSwitcher className="hidden sm:flex" />
-          <IconButton label={t('a11y.notifications')} icon={<Bell />} onClick={() => setNotificationsOpen(true)} />
+          <div className="relative">
+            <IconButton
+              label={unreadCount ? `${t('a11y.notifications')} (${unreadCount})` : t('a11y.notifications')}
+              icon={<Bell />}
+              onClick={() => {
+                setNotificationsOpen(true);
+                onNotificationsOpen?.();
+              }}
+            />
+            {unreadCount > 0 && (
+              <span aria-hidden className="pointer-events-none absolute top-1.5 right-1.5 size-2 rounded-full bg-gold" />
+            )}
+          </div>
           <div className="ml-1 hidden items-center gap-3 border-l border-line-soft pl-4 md:flex">
             <Avatar name={userName} size="sm" ring />
             <div className="flex flex-col leading-tight">
@@ -114,6 +141,9 @@ export function DashboardLayout({ role, basePath, userName, children }: Props) {
               <span className="text-[0.7rem] text-muted">{t(`dashboard.roles.${role}`)}</span>
             </div>
           </div>
+          {onSignOut && (
+            <IconButton label={t('actions.signOut')} icon={<LogOut />} onClick={onSignOut} className="hidden md:inline-flex" />
+          )}
         </header>
 
         <main id="main" className="flex-1 px-4 py-6 md:px-8 md:py-10">
@@ -128,8 +158,18 @@ export function DashboardLayout({ role, basePath, userName, children }: Props) {
             <IconButton label={t('a11y.closeMenu')} icon={<X />} onClick={() => setMobileNav(false)} />
           </div>
           <SidebarNav groups={groups} basePath={basePath} collapsed={false} />
-          <div className="border-t border-line-soft p-5">
+          <div className="flex flex-col gap-4 border-t border-line-soft p-5">
             <LanguageSwitcher variant="full" />
+            {onSignOut && (
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="flex h-11 items-center gap-3 rounded-sm px-3 text-[0.9rem] text-muted transition-colors hover:bg-white/4 hover:text-ivory"
+              >
+                <LogOut aria-hidden className="size-4 stroke-[1.5]" />
+                {t('actions.signOut')}
+              </button>
+            )}
           </div>
         </div>
       </Sheet>
@@ -140,7 +180,7 @@ export function DashboardLayout({ role, basePath, userName, children }: Props) {
             <h2 className="font-display text-2xl">{t('a11y.notifications')}</h2>
             <IconButton label={t('a11y.close')} icon={<X />} onClick={() => setNotificationsOpen(false)} />
           </div>
-          <EmptyState compact icon={<Inbox />} className="my-auto" />
+          {notifications ?? <EmptyState compact icon={<Inbox />} className="my-auto" />}
         </div>
       </Sheet>
     </div>

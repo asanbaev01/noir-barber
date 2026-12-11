@@ -1,8 +1,8 @@
-import { useMemo, type ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, CalendarX2, Clock, LogIn, Scissors, UserRound, Users } from 'lucide-react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, CalendarCheck, CalendarPlus, CalendarX2, Clock, LogIn, Scissors, UserRound, Users } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import type { BarberDTO, PublicSettingsDTO, ServiceDTO } from '@noir/shared';
+import type { AppointmentDTO, BarberDTO, PublicSettingsDTO, ServiceDTO } from '@noir/shared';
 import { paths } from '@/app/paths';
 import { Monogram } from '@/components/brand/Logo';
 import { QueryError, QueryState } from '@/components/data/QueryState';
@@ -13,7 +13,15 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { ChipGroup } from '@/components/ui/ChipGroup';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/States';
-import { slotsQuery, useBarbers, useServices, useSettings } from '@/features/catalog/api';
+import { Field } from '@/components/ui/Field';
+import { Textarea } from '@/components/ui/Input';
+import { useToast } from '@/components/ui/Toast';
+import { useBook } from '@/features/account/api';
+import { AppointmentCard } from '@/features/appointments/AppointmentCard';
+import { appointmentIcs, downloadIcs } from '@/features/appointments/ics';
+import { useSession } from '@/features/auth/session';
+import { catalogKeys, slotsQuery, useBarbers, useServices, useSettings } from '@/features/catalog/api';
+import { ApiError, isUnavailable } from '@/services/http';
 import { BarberRating } from '@/features/catalog/components/BarberCard';
 import { ServiceRowsSkeleton } from '@/features/catalog/components/ServiceCards';
 import { BookingStepper } from '@/features/booking/BookingSteps';
@@ -42,6 +50,7 @@ export default function BookingPage() {
   const services = useServices();
   const barbers = useBarbers();
   const settings = useSettings();
+  const queryClient = useQueryClient();
 
   const service = services.data?.data.find((s) => s.slug === selection.service);
   const barber = selection.barber === ANY_BARBER ? null : barbers.data?.data.find((b) => b.slug === selection.barber);
@@ -103,7 +112,18 @@ export default function BookingPage() {
                 )}
               />
             )}
-            {step === 'confirm' && <ConfirmStep selection={selection} onBack={() => goTo('date')} />}
+            {step === 'confirm' && (
+              <ConfirmStep
+                selection={selection}
+                service={service}
+                barber={barber}
+                onBack={() => goTo('date')}
+                onSlotLost={() => {
+                  void queryClient.invalidateQueries({ queryKey: [...catalogKeys.all, 'slots'] });
+                  update({ ...selection, time: undefined });
+                }}
+              />
+            )}
           </div>
           <aside className="lg:col-span-4">
             <BookingSummary selection={selection} service={service} barber={barber} timezone={settings.data?.timezone} />
@@ -392,11 +412,39 @@ function TimeSlots({
 }
 
 /** Step 4 · Confirm. Creating the appointment needs an account (Phase 5) and the booking engine (Phase 6). */
-function ConfirmStep({ selection, onBack }: { selection: BookingSelection; onBack: () => void }) {
+function ConfirmStep({
+  selection,
+  service,
+  barber,
+  onBack,
+  onSlotLost,
+}: {
+  selection: BookingSelection;
+  service?: ServiceDTO;
+  barber?: BarberDTO | null;
+  onBack: () => void;
+  onSlotLost: () => void;
+}) {
   const { t } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
+  const session = useSession();
   const next = encodeURIComponent(`${location.pathname}${location.search}`);
+
+  if (session.status === 'loading') {
+    return <Skeleton className="h-64 w-full rounded-md" />;
+  }
+  if (session.status === 'authenticated' && session.user?.role === 'customer') {
+    return <BookingForm selection={selection} service={service} barber={barber} onBack={onBack} onSlotLost={onSlotLost} />;
+  }
+  if (session.status === 'authenticated' && session.user) {
+    return (
+      <Reveal>
+        <StepHeading title={t('booking.confirm.title')} onBack={onBack} />
+        <EmptyState icon={<UserRound />} title={t('booking.confirm.staffTitle')} description={t('booking.confirm.staffText')} />
+      </Reveal>
+    );
+  }
   return (
     <Reveal>
       <StepHeading title={t('booking.confirm.title')} onBack={onBack} />
@@ -423,6 +471,133 @@ function ConfirmStep({ selection, onBack }: { selection: BookingSelection; onBac
           </Link>
         </p>
       )}
+    </Reveal>
+  );
+}
+
+const BOOKING_FORM_ID = 'booking-confirm';
+
+/** Signed-in customer: notes and the real booking request. Price and end time are decided by the server. */
+function BookingForm({
+  selection,
+  service,
+  barber,
+  onBack,
+  onSlotLost,
+}: {
+  selection: BookingSelection;
+  service?: ServiceDTO;
+  barber?: BarberDTO | null;
+  onBack: () => void;
+  onSlotLost: () => void;
+}) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const session = useSession();
+  const book = useBook();
+  const [notes, setNotes] = useState('');
+  const [booked, setBooked] = useState<AppointmentDTO | null>(null);
+  const barberId = selection.barber === ANY_BARBER ? ANY_BARBER : barber?.id;
+
+  if (booked) return <BookingSuccess appointment={booked} />;
+
+  const missingPhone = !session.user?.phone;
+  const error = book.error instanceof ApiError ? book.error : null;
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!service || !barberId || !selection.time || missingPhone) return;
+    book.mutate(
+      { serviceId: service.id, barberId, start: selection.time, ...(notes.trim() ? { notes: notes.trim() } : {}) },
+      {
+        onSuccess: ({ appointment }) => {
+          setBooked(appointment);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        onError: (err) => {
+          if (err instanceof ApiError && (err.code === 'SLOT_TAKEN' || err.code === 'INVALID_SLOT')) {
+            toast.error(t('booking.errors.slotTaken'));
+            onSlotLost();
+          }
+        },
+      },
+    );
+  };
+
+  return (
+    <Reveal>
+      <StepHeading title={t('booking.confirm.title')} onBack={onBack} />
+      <form
+        id={BOOKING_FORM_ID}
+        noValidate
+        onSubmit={submit}
+        className="flex flex-col gap-6 rounded-md border border-line bg-noir-surface p-7 md:p-9"
+      >
+        <p className="text-[0.95rem] leading-relaxed text-muted">{t('booking.confirm.as', { name: session.user?.name ?? '' })}</p>
+        {missingPhone && (
+          <div role="alert" className="rounded-sm border border-warning/40 bg-warning/8 px-4 py-3 text-[0.9rem] text-ivory/90">
+            {t('booking.errors.phoneRequired')}{' '}
+            <Link to={paths.accountSection('profile')} className="text-gold-light link-underline">
+              {t('dashboard.nav.profile')}
+            </Link>
+          </div>
+        )}
+        {error && error.code !== 'SLOT_TAKEN' && error.code !== 'INVALID_SLOT' && (
+          <div role="alert" className="rounded-sm border border-danger/35 bg-danger/8 px-4 py-3 text-[0.9rem] text-ivory/90">
+            {error.code === 'TOO_MANY_BOOKINGS'
+              ? t('booking.errors.tooMany')
+              : isUnavailable(error)
+                ? t('states.unavailableDescription')
+                : t('auth.errors.generic')}
+          </div>
+        )}
+        <Field label={t('form.notes')} optional hint={t('booking.confirm.notesHint')}>
+          {(p) => <Textarea {...p} rows={3} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} />}
+        </Field>
+        <Button type="submit" size="lg" loading={book.isPending} disabled={missingPhone || !service || !barberId}>
+          {t('booking.confirm.submit')}
+        </Button>
+        <p className="text-[0.8rem] text-muted">{t('booking.summary.note')}</p>
+      </form>
+    </Reveal>
+  );
+}
+
+function BookingSuccess({ appointment }: { appointment: AppointmentDTO }) {
+  const { t, l, locale } = useI18n();
+  const settings = useSettings();
+  return (
+    <Reveal>
+      <div className="mb-8 flex flex-col gap-4" role="status">
+        <span aria-hidden className="grid size-14 place-items-center rounded-full border border-gold/50 text-gold">
+          <CalendarCheck className="size-6 stroke-[1.4]" />
+        </span>
+        <h2 className="font-display text-display-sm text-ivory">{t('booking.success.title')}</h2>
+        <p className="max-w-xl text-muted">{t('booking.success.text')}</p>
+      </div>
+      <AppointmentCard appointment={appointment} />
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <Button
+          variant="secondary"
+          leftIcon={<CalendarPlus />}
+          onClick={() =>
+            downloadIcs(
+              `noir-${appointment.localDate}.ics`,
+              appointmentIcs(
+                appointment,
+                locale,
+                settings.data ? { businessName: settings.data.businessName, address: l(settings.data.address) } : null,
+              ),
+            )
+          }
+        >
+          {t('booking.success.calendar')}
+        </Button>
+        <ButtonLink to={paths.appointment(appointment.id)}>{t('booking.success.details')}</ButtonLink>
+        <ButtonLink to={paths.book} variant="ghost">
+          {t('booking.success.another')}
+        </ButtonLink>
+      </div>
     </Reveal>
   );
 }
@@ -511,6 +686,7 @@ function OptionButton({ selected, onClick, children }: { selected: boolean; onCl
 /** Sticky bottom bar on small screens (plan §4.5): keeps the choice and price in view; on the last step it carries the CTA. */
 function MobileBookingBar({ step, service }: { step: BookingStep; service?: ServiceDTO }) {
   const { t, l, formatPrice } = useI18n();
+  const session = useSession();
   const location = useLocation();
   if (!service) return null;
   const next = encodeURIComponent(`${location.pathname}${location.search}`);
@@ -523,11 +699,15 @@ function MobileBookingBar({ step, service }: { step: BookingStep; service?: Serv
             {formatPrice(service.price, service.currency)} · {t('common.minutes', { count: service.durationMin })}
           </span>
         </div>
-        {step === 'confirm' ? (
+        {step === 'confirm' && session.user?.role === 'customer' ? (
+          <Button type="submit" form={BOOKING_FORM_ID} size="sm">
+            {t('booking.confirm.submitShort')}
+          </Button>
+        ) : step === 'confirm' && session.status !== 'authenticated' ? (
           <ButtonLink to={`${paths.login}?next=${next}`} size="sm">
             {t('actions.signIn')}
           </ButtonLink>
-        ) : (
+        ) : step === 'confirm' ? null : (
           <span className="shrink-0 text-[0.7rem] font-semibold tracking-[0.16em] text-gold uppercase">
             {BOOKING_STEPS.indexOf(step) + 1}/{BOOKING_STEPS.length}
           </span>

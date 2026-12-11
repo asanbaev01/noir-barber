@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "demo-noir",
+    "dev": "noir-dev",
+    "prod": "noir-prod"
+  }
+}

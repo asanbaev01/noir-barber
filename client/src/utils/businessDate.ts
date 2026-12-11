@@ -54,3 +54,36 @@ export function upcomingDays(timeZone: string, count: number, now?: Date): strin
 
 /** Monday-first order of weekdays (0–6), as people in Kyrgyzstan read a week. */
 export const WEEK_MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0] as const;
+
+/** Offset (ms) of `timeZone` from UTC at the given instant. */
+function offsetAt(timeZone: string, at: Date): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(at);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+  return asUtc - Math.floor(at.getTime() / 1000) * 1000;
+}
+
+/** Business-local wall time ("YYYY-MM-DD", "HH:mm") → UTC ISO instant, independent of the device's timezone. */
+export function zonedToUtc(day: string, time: string, timeZone: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const [hh, mm] = time.split(':').map(Number);
+  const guess = Date.UTC(y!, (m ?? 1) - 1, d ?? 1, hh ?? 0, mm ?? 0);
+  let instant = guess - offsetAt(timeZone, new Date(guess));
+  // Second pass settles DST edges (Asia/Bishkek has none, but the helper stays correct elsewhere).
+  instant = guess - offsetAt(timeZone, new Date(instant));
+  return new Date(instant).toISOString();
+}
+
+/** Monday of the week containing `day`. */
+export function weekStart(day: string): string {
+  return addDays(day, -((weekdayOf(day) + 6) % 7));
+}

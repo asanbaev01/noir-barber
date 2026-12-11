@@ -1,0 +1,75 @@
+rules_version = '2';
+
+// NOIR — Cloud Firestore Security Rules (docs/FIREBASE-ARCHITECTURE.md §3).
+// All writes go through the API (Admin SDK, which bypasses these rules). Clients may never write.
+// Reads are a second line of defence: public catalogue data when active/published, everything else
+// only for its owner, the assigned barber or an admin. Roles come from custom claims set by the server.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function role() { return signedIn() ? request.auth.token.get('role', 'customer') : null; }
+    function isAdmin() { return role() == 'admin'; }
+    function isBarber() { return role() == 'barber'; }
+    function myBarberId() { return request.auth.token.get('barberId', ''); }
+    function isOwnBarber(barberId) { return isBarber() && barberId == myBarberId(); }
+
+    // Public catalogue
+    match /categories/{id} {
+      allow read: if resource.data.isActive == true || isAdmin();
+    }
+    match /services/{id} {
+      allow read: if resource.data.isActive == true || isAdmin();
+    }
+    match /barbers/{barberId} {
+      allow read: if resource.data.isActive == true || isAdmin();
+
+      match /workingHours/{day} {
+        allow read: if isAdmin() || isOwnBarber(barberId);
+      }
+    }
+    match /gallery/{id} {
+      allow read: if resource.data.isPublished == true || isAdmin();
+    }
+    match /settings/public {
+      allow read: if true;
+    }
+
+    // Reviews contain the author's uid, so the public reads them through the API (which strips it).
+    match /reviews/{appointmentId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.customerId == request.auth.uid)
+        || isOwnBarber(resource.data.barberId);
+    }
+
+    // Private data
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+    match /appointments/{id} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.customerId == request.auth.uid)
+        || isOwnBarber(resource.data.barberId);
+    }
+    match /blockedTimes/{id} {
+      allow read: if isAdmin() || isOwnBarber(resource.data.barberId);
+    }
+    match /notifications/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    // Server internals
+    match /settings/{doc} {
+      allow read: if isAdmin();
+    }
+    match /slotLocks/{id} { allow read: if isAdmin(); }
+    match /notificationJobs/{id} { allow read: if isAdmin(); }
+    match /stats/{path=**} { allow read: if isAdmin(); }
+    match /slugs/{id} { allow read: if isAdmin(); }
+    match /auditLog/{id} { allow read: if isAdmin(); }
+
+    // No client writes anywhere; anything not matched above is denied.
+    match /{document=**} {
+      allow write: if false;
+    }
+  }
+}

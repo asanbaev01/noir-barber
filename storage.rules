@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// NOIR — Cloud Storage Security Rules (docs/FIREBASE-ARCHITECTURE.md §4).
+// Public images live under public/{gallery|barbers|services}/. Anyone may read them; only admins may
+// upload (JPEG/PNG/WebP, under 10 MB) or delete. Everything else is denied.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() { return request.auth != null && request.auth.token.get('role', '') == 'admin'; }
+    function validImage() {
+      return request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    match /public/{folder}/{file} {
+      allow read: if folder in ['gallery', 'barbers', 'services'];
+      allow create, update: if isAdmin() && folder in ['gallery', 'barbers', 'services'] && validImage();
+      allow delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

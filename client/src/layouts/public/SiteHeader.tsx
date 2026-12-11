@@ -7,6 +7,7 @@ import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { ButtonLink } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Dialog';
 import { IconButton } from '@/components/ui/IconButton';
+import { homeOf, useSession } from '@/features/auth/session';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 
@@ -23,6 +24,9 @@ function useScrolled(threshold = 24) {
 
 export function SiteHeader() {
   const { t } = useI18n();
+  const session = useSession();
+  const accountHref = session.user ? homeOf(session.user.role) : paths.login;
+  const accountLabel = session.user ? t('nav.account') : t('nav.login');
   const scrolled = useScrolled();
   const [menuOpen, setMenuOpen] = useState(false);
   return (
@@ -77,9 +81,9 @@ export function SiteHeader() {
           <LanguageSwitcher className="hidden sm:flex" />
           <span aria-hidden className="hidden h-5 w-px bg-line-soft sm:block" />
           <NavLink
-            to={paths.login}
-            aria-label={t('nav.login')}
-            title={t('nav.login')}
+            to={accountHref}
+            aria-label={accountLabel}
+            title={accountLabel}
             className="hidden size-10 items-center justify-center rounded-full text-ivory/80 transition-colors hover:bg-white/6 hover:text-ivory md:inline-flex"
           >
             <UserRound className="size-[1.15rem] stroke-[1.5]" />
@@ -104,6 +108,7 @@ export function SiteHeader() {
 
 function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n();
+  const session = useSession();
   return (
     <Sheet open={open} onClose={onClose} label={t('nav.primary')} className="grain">
       {/* Any link inside closes the menu as it navigates. */}
@@ -138,8 +143,8 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
         <div className="flex flex-col gap-4 border-t border-line-soft px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <LanguageSwitcher variant="full" />
           <div className="grid grid-cols-2 gap-3">
-            <ButtonLink to={paths.login} variant="secondary">
-              {t('nav.login')}
+            <ButtonLink to={session.user ? homeOf(session.user.role) : paths.login} variant="secondary">
+              {session.user ? t('nav.account') : t('nav.login')}
             </ButtonLink>
             <ButtonLink to={paths.book}>{t('nav.book')}</ButtonLink>
           </div>

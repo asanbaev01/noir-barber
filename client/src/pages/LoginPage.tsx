@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { loginSchema, type LoginInput } from '@noir/shared/schemas';
 import { paths } from '@/app/paths';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/Toast';
 import { describeAuthError, safeNext, useLogin } from '@/features/auth/api';
 import { AuthLayout } from '@/features/auth/AuthLayout';
 import { FormAlert } from '@/features/auth/FormAlert';
+import { homeOf, useSession } from '@/features/auth/session';
 import { useI18n } from '@/i18n';
 
 export default function LoginPage() {
@@ -18,7 +19,9 @@ export default function LoginPage() {
   const toast = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const next = safeNext(params.get('next'));
+  const requested = params.get('next');
+  const next = safeNext(requested);
+  const session = useSession();
   const login = useLogin();
   const {
     register,
@@ -30,12 +33,16 @@ export default function LoginPage() {
 
   const onSubmit = handleSubmit((values) =>
     login.mutate(values, {
-      onSuccess: () => {
+      onSuccess: (user) => {
         toast.success(t('auth.login.success'));
-        void navigate(next, { replace: true });
+        void navigate(requested ? next : homeOf(user.role), { replace: true });
       },
     }),
   );
+
+  if (session.status === 'authenticated' && session.user && !login.isPending) {
+    return <Navigate to={requested ? next : homeOf(session.user.role)} replace />;
+  }
 
   return (
     <AuthLayout
@@ -62,6 +69,11 @@ export default function LoginPage() {
         <Field label={t('form.password')} required error={errors.password?.message ?? failure?.fields.password}>
           {(p) => <PasswordInput {...p} {...register('password')} autoComplete="current-password" />}
         </Field>
+        <p className="-mt-2 text-right text-[0.85rem]">
+          <Link to={paths.forgotPassword} className="text-muted link-underline hover:text-ivory">
+            {t('auth.reset.link')}
+          </Link>
+        </p>
         <Button type="submit" size="lg" fullWidth loading={login.isPending}>
           {t('actions.signIn')}
         </Button>

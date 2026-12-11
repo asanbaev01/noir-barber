@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dayToDate, isDay, todayIn, upcomingDays, weekdayOf } from './businessDate';
+import { addDays, dayToDate, isDay, todayIn, upcomingDays, weekStart, weekdayOf, zonedToUtc } from './businessDate';
 
 describe('businessDate', () => {
   it('uses the business timezone for "today", not the viewer’s', () => {
@@ -34,5 +34,20 @@ describe('businessDate', () => {
     expect(isDay('2026-02-30')).toBe(false);
     expect(isDay('10.12.2026')).toBe(false);
     expect(isDay(undefined)).toBe(false);
+  });
+});
+
+describe('zonedToUtc / weekStart', () => {
+  it('converts Bishkek wall time (UTC+6) to UTC', () => {
+    expect(zonedToUtc('2026-12-12', '10:30', 'Asia/Bishkek')).toBe('2026-12-12T04:30:00.000Z');
+    expect(zonedToUtc('2026-12-12', '03:00', 'Asia/Bishkek')).toBe('2026-12-11T21:00:00.000Z');
+  });
+  it('handles a DST zone', () => {
+    expect(zonedToUtc('2026-07-01', '12:00', 'Europe/Berlin')).toBe('2026-07-01T10:00:00.000Z');
+    expect(zonedToUtc('2026-01-15', '12:00', 'Europe/Berlin')).toBe('2026-01-15T11:00:00.000Z');
+  });
+  it('finds the Monday of a week', () => {
+    expect(weekStart('2026-12-13')).toBe('2026-12-07'); // Sunday
+    expect(weekStart('2026-12-07')).toBe('2026-12-07');
   });
 });

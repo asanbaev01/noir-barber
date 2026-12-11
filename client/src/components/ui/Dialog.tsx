@@ -104,7 +104,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
           </header>
           {children && <div className="overflow-y-auto px-6 py-6 md:px-8">{children}</div>}
           {footer && (
-            <footer className="flex flex-col-reverse gap-3 border-t border-line-soft px-6 py-5 sm:flex-row sm:justify-end md:px-8">
+            <footer className="flex flex-col-reverse gap-3 border-t border-line-soft px-6 py-5 sm:flex-row sm:flex-wrap sm:justify-end md:px-8">
               {footer}
             </footer>
           )}
@@ -149,7 +149,8 @@ export function ConfirmDialog({
         <>
           {/* Destructive confirmations start on the safe choice. */}
           <Button variant="ghost" onClick={onClose} disabled={loading} data-autofocus={destructive || undefined}>
-            {t('actions.cancel')}
+            {/* “Cancel” next to “Cancel booking” is ambiguous (especially in ky/ru): the safe choice says “Back”. */}
+            {destructive ? t('actions.back') : t('actions.cancel')}
           </Button>
           <Button variant={destructive ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>
             {confirmLabel ?? t('actions.confirm')}

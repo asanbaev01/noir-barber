@@ -66,11 +66,11 @@ describe('ConfirmDialog', () => {
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 
-  it('closes on cancel', async () => {
+  it('closes on the safe “Back” action of a destructive confirmation', async () => {
     const user = userEvent.setup();
     renderUI(<Harness onConfirm={() => {}} />, { locale: 'en' });
     await user.click(await screen.findByRole('button', { name: 'Open' }));
-    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await user.click(await screen.findByRole('button', { name: 'Back' }));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   });
 });

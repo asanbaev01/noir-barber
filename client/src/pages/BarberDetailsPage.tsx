@@ -16,6 +16,7 @@ import { BarberRating } from '@/features/catalog/components/BarberCard';
 import { GalleryGrid, GallerySkeleton } from '@/features/catalog/components/GalleryGrid';
 import { ReviewCard, ReviewCardsSkeleton } from '@/features/catalog/components/ReviewCard';
 import { ServiceRow, ServiceRowsSkeleton } from '@/features/catalog/components/ServiceCards';
+import { FavoriteButton } from '@/features/account/FavoriteButton';
 import { bookingHref } from '@/features/booking/url';
 import { useI18n } from '@/i18n';
 import { isNotFound } from '@/services/http';
@@ -106,14 +107,12 @@ function BarberProfile({ barber }: { barber: BarberDTO }) {
                 </ul>
               </div>
             )}
-            <ButtonLink
-              to={bookingHref({ barber: barber.slug })}
-              size="lg"
-              rightIcon={<ArrowRight className="size-4" />}
-              className="self-start"
-            >
-              {t('barbers.bookWith', { name: barber.fullName.split(' ')[0] ?? barber.fullName })}
-            </ButtonLink>
+            <div className="flex flex-col gap-3 self-start xs:flex-row">
+              <ButtonLink to={bookingHref({ barber: barber.slug })} size="lg" rightIcon={<ArrowRight className="size-4" />}>
+                {t('barbers.bookWith', { name: barber.fullName.split(' ')[0] ?? barber.fullName })}
+              </ButtonLink>
+              <FavoriteButton barberId={barber.id} />
+            </div>
           </Reveal>
         </div>
       </section>

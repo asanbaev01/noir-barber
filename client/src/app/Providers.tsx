@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LazyMotion, MotionConfig } from 'framer-motion';
 import { ToastProvider } from '@/components/ui/Toast';
+import { SessionProvider } from '@/features/auth/session';
 import { I18nProvider } from '@/i18n';
 import { ApiError, isUnavailable } from '@/services/http';
 
@@ -32,7 +33,9 @@ export function Providers({ children }: { children: ReactNode }) {
         {/* "user": honours prefers-reduced-motion for every Framer animation */}
         <LazyMotion features={loadMotionFeatures} strict>
           <MotionConfig reducedMotion="user">
-            <ToastProvider>{children}</ToastProvider>
+            <ToastProvider>
+              <SessionProvider>{children}</SessionProvider>
+            </ToastProvider>
           </MotionConfig>
         </LazyMotion>
       </I18nProvider>

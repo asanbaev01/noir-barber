@@ -1,7 +1,7 @@
 {
   "name": "noir-barber",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.4.0",
   "description": "NOIR — Premium Barber Club. Full-stack barbershop platform (monorepo).",
   "type": "module",
   "engines": {
@@ -9,17 +9,30 @@
   },
   "workspaces": [
     "shared",
-    "client"
+    "client",
+    "functions"
   ],
   "scripts": {
     "dev": "npm run dev -w @noir/client",
-    "build": "npm run build -w @noir/client",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev:emulator": "npm run dev:emulator -w @noir/client",
+    "build": "npm run build -w @noir/client && npm run build -w @noir/functions",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tsconfig.scripts.json",
     "lint": "eslint .",
     "test": "npm run test --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "firebase": "node scripts/firebase.mjs",
+    "emulators": "node scripts/emulators.mjs",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "create-admin": "tsx scripts/create-admin.ts",
+    "test:emulators": "tsx scripts/check-emulators.ts && npm run test:emulators -w @noir/functions && vitest run --config rules-tests/vitest.config.ts",
+    "test:rules": "vitest run --config rules-tests/vitest.config.ts",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "verify": "node scripts/verify.mjs",
+    "deploy:dev": "node scripts/deploy.mjs dev",
+    "deploy:prod": "node scripts/deploy.mjs prod",
+    "smoke": "tsx scripts/smoke.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -29,7 +42,11 @@
     "jsdom": "29.1.1",
     "prettier": "3.10.2",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.75.0",
+    "firebase-tools": "15.39.0",
+    "tsx": "4.23.15",
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.5.0"
   },
   "overrides": {
     "jsdom": "29.1.1"

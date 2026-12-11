@@ -3,8 +3,9 @@ import type { LocalizedText } from './locales';
 /**
  * Every image NOIR shows is a MediaAsset with its source and attribution.
  * - provider "unsplash": hot-linked from images.unsplash.com (as Unsplash's guidelines require).
- * - provider "cloudinary": uploaded through the admin; `publicId` exists only after a successful upload.
- * Nothing is marked as Cloudinary unless it really lives there.
+ * - provider "cloudinary": kept for compatibility; not used since the move to Firebase (Phase 4).
+ * - provider "firebase": stored in Firebase Storage under public/…; `url` is always computed by the server.
+ * Nothing is marked as hosted somewhere unless it really lives there.
  * The same shape is returned by the API (Phase 4) and used by curated brand photography on the client.
  */
 export interface MediaCredit {
@@ -36,4 +37,12 @@ export interface CloudinaryAsset extends BaseAsset {
   publicId: string;
 }
 
-export type MediaAsset = UnsplashAsset | CloudinaryAsset;
+export interface FirebaseStorageAsset extends BaseAsset {
+  provider: 'firebase';
+  /** Object path in the default bucket, always under "public/". */
+  path: string;
+  /** Download URL built by the server from the bucket and path (never taken from the client). */
+  url: string;
+}
+
+export type MediaAsset = UnsplashAsset | CloudinaryAsset | FirebaseStorageAsset;

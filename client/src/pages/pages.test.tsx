@@ -69,15 +69,15 @@ describe('without a backend (current phase)', () => {
     expect((await screen.findAllByText('Data temporarily unavailable')).length).toBeGreaterThan(0);
   });
 
-  it('login form calls the API and reports that sign-in is not available yet', async () => {
+  it('login form reports that sign-in is not available when the build has no Firebase config', async () => {
     const user = userEvent.setup();
     renderAt('/login');
     await user.type(await screen.findByLabelText(/email/i), 'client@example.com');
     await user.type(screen.getByLabelText(/^password/i), 'secret123');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/not available yet/i);
-    const calls = vi.mocked(fetch).mock.calls.map(([u]) => String(u));
-    expect(calls.some((u) => u.endsWith('/api/auth/login'))).toBe(true);
+    // Sign-in goes through Firebase Auth (Phase 4), never a password endpoint of our API.
+    expect(vi.mocked(fetch).mock.calls.some(([u]) => String(u).includes('/auth/login'))).toBe(false);
   });
 
   it('register form validates on the client before sending', async () => {

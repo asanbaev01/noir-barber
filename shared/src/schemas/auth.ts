@@ -24,3 +24,12 @@ export type RegisterInput = z.output<typeof registerSchema>;
 
 /** Body actually sent to the API (the confirmation field never leaves the browser). */
 export type RegisterRequest = Omit<RegisterInput, 'confirmPassword'>;
+
+/** PATCH /api/me — the fields a user may change about themselves. Email and role are not editable here. */
+export const profileUpdateSchema = z.object({ name: nameField, phone: phoneField }).strict();
+export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
+
+/** Body of POST /api/auth/register as validated by the server. */
+export const registerRequestSchema = z
+  .object({ name: nameField, email: emailField, phone: phoneField, password: passwordField })
+  .strict();

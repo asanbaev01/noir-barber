@@ -2,33 +2,37 @@
 
 ## Location
 
-C: has too little free space for dependencies and Playwright browsers, so the project physically lives on **D:\noir-barber**.
-`C:\montazh\noir-barber` is a directory junction to it. Both paths open the same files.
+C: has too little free space, so the project physically lives on **D:\noir-barber**
+(`C:\montazh\noir-barber` is a junction to it). Start Vite from the real `D:` path, otherwise font URLs break.
 
-- npm cache: `D:/noir-barber-data/npm-cache` (set in `.npmrc`)
-- Start Vite from the **real path** (`D:\noir-barber\client`). Started through the junction, Vite resolves `/@fs/D:/…` font URLs incorrectly and fonts fail to load.
+- npm cache: `D:/noir-barber-data/npm-cache` (`.npmrc`)
+- Emulator binaries and data: `D:/noir-barber-data/firebase-emulators`, `D:/noir-barber-data/emulator`
 
 ## Requirements
 
-- Node 22.14+ (jsdom is pinned to 29.1.1 because 31 needs Node ≥ 22.22)
-- npm 10+
+- Node 22.14+ (22.15+ removes the `@opentelemetry` engine warnings), npm 10+
+- **Java 21+ for the Firestore and Storage emulators.** A portable Temurin JDK 21 is unpacked in
+  `D:\noir-barber-data\jdk-21` (no system install); `scripts/firebase.mjs` sets `JAVA_HOME` to it automatically.
 
 ## Commands (run in `D:\noir-barber`)
 
-| Command             | What it does                      |
-| ------------------- | --------------------------------- |
-| `npm install`       | install all workspaces            |
-| `npm run dev`       | frontend at http://localhost:5180 |
-| `npm run typecheck` | `tsc` for shared + client         |
-| `npm run lint`      | ESLint (flat config)              |
-| `npm test`          | Vitest for shared + client        |
-| `npm run build`     | production build to `client/dist` |
-| `npm run check`     | typecheck + lint + test           |
+| Command                               | What it does                                                                                                |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npm install`                         | install all workspaces (shared, client, functions)                                                          |
+| `npm run dev`                         | site at http://localhost:5180 (no Firebase config → sign-in shows "not available")                          |
+| `npm run emulators`                   | build functions, start the Emulator Suite on `demo-noir` (data kept in D:/noir-barber-data/emulator)        |
+| `npm run seed:demo`                   | reset the emulators and load demo data (`isDemo: true`), incl. accounts `admin@noir.demo`, barbers, clients |
+| `npm run dev:emulator`                | site at :5180 wired to the emulators (Auth, Storage, `/api` → Functions emulator)                           |
+| `npm run create-admin`                | create an admin in the emulator (or a real project with `NOIR_TARGET_PROJECT`, needs permission)            |
+| `npm run typecheck` / `lint` / `test` | TypeScript, ESLint, unit tests (shared, client, functions)                                                  |
+| `npm run test:emulators`              | API integration tests + security-rules tests (needs the emulators, i.e. Java 21)                            |
+| `npm run build`                       | production build (`client/dist`, `functions/lib`)                                                           |
+| `npm run check:bundle`                | the production bundle contains no emulator code, demo ids or keys                                           |
+| `npm run verify`                      | everything above in order, including the Emulator Suite run                                                 |
 
-The styleguide (`/styleguide`, `/styleguide/dashboard/:role`) is only routed in dev,
-or when `VITE_ENABLE_STYLEGUIDE=true`.
+The demo seed password is a local test credential defined in `scripts/seed-demo.ts` (emulator only).
 
 ## Environment
 
-Copy `client/.env.example` to `client/.env.local` if you need to override anything. No secrets live in the frontend.
-`VITE_CLOUDINARY_CLOUD_NAME` stays empty until a real Cloudinary account is connected (Phase 4+); until then, images are served from Unsplash with credits.
+Env files were not changed in Phases 4–12 (owner's rule). Emulator mode needs no env at all (the demo config is
+built in for `--mode emulator`). Real dev/prod builds need `VITE_FIREBASE_*` web-config values — see DEPLOYMENT.md.

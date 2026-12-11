@@ -7,6 +7,7 @@ const messages: Record<AuthErrorKind, TranslationKey> = {
   invalidCredentials: 'auth.errors.invalidCredentials',
   emailTaken: 'auth.errors.emailTaken',
   rateLimited: 'auth.errors.rateLimited',
+  disabled: 'auth.errors.disabled',
   validation: 'auth.errors.validation',
   generic: 'auth.errors.generic',
 };

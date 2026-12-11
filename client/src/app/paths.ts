@@ -11,6 +11,12 @@ export const paths = {
   book: '/book',
   login: '/login',
   register: '/register',
+  forgotPassword: '/forgot-password',
+  account: '/account',
+  accountSection: (section: string) => `/account/${section}`,
+  appointment: (id: string) => `/account/appointments/${id}`,
+  barberArea: '/barber',
+  admin: '/admin',
   styleguide: '/styleguide',
   dashboardPreview: (role: 'customer' | 'barber' | 'admin', section = '') =>
     `/styleguide/dashboard/${role}${section ? `/${section}` : ''}`,

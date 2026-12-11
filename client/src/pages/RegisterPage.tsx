@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/Toast';
 import { describeAuthError, safeNext, useRegister } from '@/features/auth/api';
 import { AuthLayout } from '@/features/auth/AuthLayout';
 import { FormAlert } from '@/features/auth/FormAlert';
+import { homeOf } from '@/features/auth/session';
 import { useI18n } from '@/i18n';
 
 export default function RegisterPage() {
@@ -18,7 +19,8 @@ export default function RegisterPage() {
   const toast = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const next = safeNext(params.get('next'));
+  const requested = params.get('next');
+  const next = safeNext(requested);
   const signUp = useRegister();
   const {
     register,
@@ -30,9 +32,9 @@ export default function RegisterPage() {
 
   const onSubmit = handleSubmit(({ confirmPassword: _confirm, ...body }) =>
     signUp.mutate(body, {
-      onSuccess: () => {
+      onSuccess: (user) => {
         toast.success(t('auth.register.success'));
-        void navigate(next, { replace: true });
+        void navigate(requested ? next : homeOf(user.role), { replace: true });
       },
     }),
   );

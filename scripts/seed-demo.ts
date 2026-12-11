@@ -4,14 +4,15 @@
  * - Emulator only: refuses to run against any non-demo project (see emulator-guard.ts).
  * - Every document carries isDemo: true; every account is on the reserved .demo domain.
  * - Resets the emulator's Firestore and Auth data first, so it can be re-run safely.
- * - No stock portraits are attached to made-up barbers; services have no photos. Gallery photos are
- *   individually chosen Unsplash images (Unsplash License) with credits, listed in seed-gallery.ts.
+ * - Services have no photos. Gallery photos and the five barber portraits are individually chosen Unsplash
+ *   images (Unsplash License) with credits, listed in seed-gallery.ts and seed-portraits.ts.
  * - Demo accounts share one local-only password (DEMO_PASSWORD below); they exist only in the emulator.
  */
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { DEMO_PROJECT, connectToEmulators } from './emulator-guard';
 import { lockCells } from '@noir/shared';
 import { DEMO_GALLERY } from './seed-gallery';
+import { DEMO_PORTRAITS } from './seed-portraits';
 
 connectToEmulators();
 
@@ -170,6 +171,34 @@ const barbers = [
     services: ['beard-sculpt', 'royal-shave', 'cut-and-beard', 'buzz-cut'],
     dayOff: 3,
   },
+  {
+    slug: 'daniyar',
+    fullName: 'Daniyar (demo)',
+    experienceYears: 7,
+    title: L('Улук барбер', 'Ведущий барбер', 'Lead barber'),
+    biography: L(
+      'Демо-барбер: узун чачтар жана текстуралуу кырктыруулар.',
+      'Демо-барбер: длинные волосы и текстурные стрижки.',
+      'Demo barber: longer hair and textured cuts.',
+    ),
+    specialties: [L('Текстура', 'Текстура', 'Texture'), L('Узун чач', 'Длинные волосы', 'Longer hair')],
+    services: ['signature-cut', 'classic-cut', 'cut-and-beard'],
+    dayOff: 4,
+  },
+  {
+    slug: 'ermek',
+    fullName: 'Ermek (demo)',
+    experienceYears: 3,
+    title: L('Барбер', 'Барбер', 'Barber'),
+    biography: L(
+      'Демо-барбер: машинка менен кырктыруу жана так контурлар.',
+      'Демо-барбер: стрижки машинкой и чёткие контуры.',
+      'Demo barber: clipper cuts and sharp outlines.',
+    ),
+    specialties: [L('Машинка', 'Машинка', 'Clipper cuts')],
+    services: ['buzz-cut', 'classic-cut', 'beard-sculpt'],
+    dayOff: 5,
+  },
 ];
 
 async function createUser(email: string, displayName: string, claims: Record<string, unknown>, phone: string | null) {
@@ -230,7 +259,7 @@ async function seed(store: Firestore) {
     const { services: svc, dayOff, ...rest } = b;
     await ref.set({
       ...rest,
-      photo: null,
+      photo: DEMO_PORTRAITS[b.slug] ?? null,
       serviceIds: svc.map((s) => serviceIds.get(s)),
       rating: null,
       ratingCount: 0,

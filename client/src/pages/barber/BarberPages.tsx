@@ -3,6 +3,7 @@ import { CalendarClock, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import type { AppointmentDTO } from '@noir/shared';
 import { QueryState } from '@/components/data/QueryState';
+import { ImageCredit, Picture } from '@/components/media/Picture';
 import { Button } from '@/components/ui/Button';
 import { StatTile } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/IconButton';
@@ -12,6 +13,7 @@ import { EmptyState } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/Badge';
 import { AppointmentCard, useBusinessTime } from '@/features/appointments/AppointmentCard';
 import { useSession } from '@/features/auth/session';
+import { useBarber } from '@/features/catalog/api';
 import { PageStack, Panel } from '@/features/dashboard/ui';
 import { useBarberAppointments, useBarberCustomers, useBarberProfile } from '@/features/staff/api';
 import { BlockedTimeManager, ScheduleEditor, StatsPanel, StatusActions } from '@/features/staff/components';
@@ -277,6 +279,18 @@ export function BarberStatsPage() {
   );
 }
 
+/** The portrait comes from the public barber profile, the same photo customers see. */
+function BarberPortrait({ slug }: { slug: string }) {
+  const { data } = useBarber(slug);
+  if (!data?.photo) return null;
+  return (
+    <div className="flex flex-col gap-2 self-start">
+      <Picture asset={data.photo} sizes="192px" className="aspect-[4/5] w-48 rounded-md border border-line-soft" />
+      <ImageCredit asset={data.photo} />
+    </div>
+  );
+}
+
 export function BarberProfilePage() {
   const { t, l } = useI18n();
   const { user } = useSession();
@@ -289,6 +303,7 @@ export function BarberProfilePage() {
         skeleton={skeleton}
         children={(b) => (
           <Panel>
+            <BarberPortrait slug={b.slug} />
             <dl className="grid gap-5 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
                 <dt className="eyebrow text-muted">{t('form.name')}</dt>

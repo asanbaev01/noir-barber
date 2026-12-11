@@ -6,7 +6,7 @@ import type { MediaInput } from '@noir/shared/schemas';
  */
 type Item = { image: MediaInput; caption: { ky: string; ru: string; en: string } | null };
 
-const photo = (
+export const photo = (
   id: string,
   photoPath: string,
   width: number,

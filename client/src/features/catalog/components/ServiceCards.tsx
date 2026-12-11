@@ -2,7 +2,7 @@ import { ArrowUpRight, Clock } from 'lucide-react';
 import { Link } from 'react-router';
 import type { ServiceDTO } from '@noir/shared';
 import { Monogram } from '@/components/brand/Logo';
-import { Picture } from '@/components/media/Picture';
+import { ImageCredit, Picture } from '@/components/media/Picture';
 import { Skeleton, SkeletonText } from '@/components/ui/Skeleton';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -24,6 +24,7 @@ export function ServiceCard({ service, className }: { service: ServiceDTO; class
             asset={service.image}
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
             className="size-full"
+            fallback={<ServicePhotoFallback />}
             imgClassName="transition-transform duration-[1.4s] ease-(--ease-luxe) group-hover:scale-[1.04]"
           />
         ) : (
@@ -61,11 +62,40 @@ export function ServiceCard({ service, className }: { service: ServiceDTO; class
   );
 }
 
-/** Editorial "menu" row for the Services page: name · leader dots · price. */
+/** NOIR monogram on an elevated panel: shown when a service has no photo or its photo fails to load. */
+function ServicePhotoFallback() {
+  return (
+    <div aria-hidden className="absolute inset-0 grid place-items-center bg-noir-elevated">
+      <Monogram className="size-14 opacity-40" />
+    </div>
+  );
+}
+
+/** Editorial "menu" row for the Services page: photo (when there is one) · name · leader dots · price. */
 export function ServiceRow({ service }: { service: ServiceDTO }) {
   const { t, l, formatPrice } = useI18n();
+  const { image } = service;
   return (
-    <li className="group grid gap-x-8 gap-y-3 border-b border-line-soft py-7 md:grid-cols-[1fr_auto]">
+    <li
+      className={cn(
+        'group grid gap-x-8 gap-y-3 border-b border-line-soft py-7',
+        image ? 'md:grid-cols-[13rem_1fr_auto]' : 'md:grid-cols-[1fr_auto]',
+      )}
+    >
+      {image && (
+        <figure className="flex flex-col gap-2">
+          <Picture
+            asset={image}
+            sizes="(min-width: 768px) 13rem, 100vw"
+            fallback={<ServicePhotoFallback />}
+            className="aspect-[16/10] w-full rounded-md border border-line-soft md:aspect-[4/3]"
+            imgClassName="transition-transform duration-[1.4s] ease-(--ease-luxe) group-hover:scale-[1.04]"
+          />
+          <figcaption>
+            <ImageCredit asset={image} />
+          </figcaption>
+        </figure>
+      )}
       <div className="flex flex-col gap-2.5">
         <div className="flex items-baseline gap-4">
           <h3 className="font-display text-[1.65rem] leading-tight text-ivory">{l(service.name)}</h3>

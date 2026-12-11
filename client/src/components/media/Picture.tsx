@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { imageSrcSet, imageUrl, type MediaAsset } from '@/lib/media';
@@ -15,10 +15,12 @@ interface PictureProps {
   decorative?: boolean;
   /** Size the box to the photo's own aspect ratio (masonry grids). */
   naturalRatio?: boolean;
+  /** Shown in place of the photo if it fails to load (e.g. the source is offline). */
+  fallback?: ReactNode;
 }
 
 /** Responsive, localized-alt image with a skeleton until it decodes and a soft fade-in. */
-export function Picture({ asset, sizes, className, imgClassName, priority, decorative, naturalRatio }: PictureProps) {
+export function Picture({ asset, sizes, className, imgClassName, priority, decorative, naturalRatio, fallback }: PictureProps) {
   const { locale } = useI18n();
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -29,6 +31,7 @@ export function Picture({ asset, sizes, className, imgClassName, priority, decor
       style={naturalRatio ? { aspectRatio: `${asset.width} / ${asset.height}` } : undefined}
     >
       {!loaded && !failed && <div aria-hidden className="skeleton absolute inset-0" />}
+      {failed && fallback}
       {!failed && (
         <img
           src={imageUrl(asset, 1440)}

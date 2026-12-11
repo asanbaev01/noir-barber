@@ -4,8 +4,8 @@
  * - Emulator only: refuses to run against any non-demo project (see emulator-guard.ts).
  * - Every document carries isDemo: true; every account is on the reserved .demo domain.
  * - Resets the emulator's Firestore and Auth data first, so it can be re-run safely.
- * - Services have no photos. Gallery photos and the five barber portraits are individually chosen Unsplash
- *   images (Unsplash License) with credits, listed in seed-gallery.ts and seed-portraits.ts.
+ * - Gallery photos, the five barber portraits and four service photos are individually chosen Unsplash
+ *   images (Unsplash License) with credits, listed in seed-gallery.ts, seed-portraits.ts, seed-services.ts.
  * - Demo accounts share one local-only password (DEMO_PASSWORD below); they exist only in the emulator.
  */
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
@@ -13,6 +13,7 @@ import { DEMO_PROJECT, connectToEmulators } from './emulator-guard';
 import { lockCells } from '@noir/shared';
 import { DEMO_GALLERY } from './seed-gallery';
 import { DEMO_PORTRAITS } from './seed-portraits';
+import { DEMO_SERVICE_IMAGES } from './seed-services';
 
 connectToEmulators();
 
@@ -239,7 +240,7 @@ async function seed(store: Firestore) {
       ...rest,
       categoryId: categoryIds.get(category),
       currency: 'KGS',
-      image: null,
+      image: DEMO_SERVICE_IMAGES[s.slug] ?? null,
       isActive: true,
       order: i + 1,
       createdAt: now(),
